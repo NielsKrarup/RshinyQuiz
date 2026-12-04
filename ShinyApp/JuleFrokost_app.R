@@ -13,7 +13,7 @@ library(DT)
 source(file = "answers.R")
 
 #Hardcoded values
-Max_No_Guesses <- 11
+Max_No_Guesses <- 13
 pic_name <- "LARing"
 show_jump_pic <- TRUE
 
@@ -168,6 +168,11 @@ server <- function(input, output, session){
       input[[  paste0("team_", i)]]})
   }) 
   
+  team_colors <- reactive({
+    tms <- team_names()
+    setNames(scales::hue_pal()(length(tms)), tms)
+  })
+  
 
   #Validate Submit button
   #NOTE THIS ONLY VALIDATES LOCALLY FOR THE OUTPUT, REMEMBER TO VALIDATE IN CRITIAL CODE PARTS
@@ -218,20 +223,28 @@ server <- function(input, output, session){
   })
 
 
-  #Score table
+  # Score table (10 latest submissions)
   output$table1 <- DT::renderDataTable({
-    #Latest scores
     df <- values$df_Table_Scores
-    #df <- mtcars
-    DT::datatable(df, 
-                  options = list(
-                    pageLength = 10,      # show first 10 rows
-                    scrollY = "400px",    # height of scroll window
-                    scrollCollapse = TRUE,
-                    searching = FALSE,   # hide search box
-                    paging = FALSE        # disable pagination so scroll shows all rows
-                  )
-                  )
+    cols <- team_colors()
+    
+    dt <- DT::datatable(
+      df, 
+      options = list(
+        pageLength = 10,
+        scrollY = "400px",
+        scrollCollapse = TRUE,
+        searching = FALSE,
+        paging = FALSE
+      )
+    )
+    
+    DT::formatStyle(
+      dt,
+      "Team",
+      color = DT::styleEqual(names(cols), unname(cols)),
+      fontWeight = "bold"
+    )
   })
   
   #Plot data frame, containing the score after 0 <= n <= 16 tries.
@@ -244,17 +257,23 @@ server <- function(input, output, session){
     values$df_plot
   })
   
-  #Leader board
+  # Leader board
   output$table_leaderboard <- DT::renderDataTable({
     req(input$NoTeams)
     req(team_names())
+    cols <- team_colors()
     
-    leader_table <- values$df_plot[match(unique(values$df_plot$Team),values$df_plot$Team), ]
-    leader_table <- leader_table[order(leader_table$Total_Score, decreasing = F),]
+    leader_table <- values$df_plot[match(unique(values$df_plot$Team), values$df_plot$Team), ]
+    leader_table <- leader_table[order(leader_table$Total_Score, decreasing = FALSE), ]
     
-    DT::datatable(leader_table, options = list(dom = 't'), filter = "none")
+    dt <- DT::datatable(leader_table, options = list(dom = 't'), filter = "none")
     
-
+    DT::formatStyle(
+      dt,
+      "Team",
+      color = DT::styleEqual(names(cols), unname(cols)),
+      fontWeight = "bold"
+    )
   })
   
 
@@ -266,6 +285,7 @@ server <- function(input, output, session){
     g <- ggplot(data = values$df_plot, aes(x = Answers_Spent, y = Total_Score, group = Team) ) + 
       geom_line(aes(colour = Team), size = 1) + 
       geom_point(aes(col = Team, shape = Team), size = 3) +
+      scale_colour_manual(values = team_colors()) +
       scale_x_continuous(breaks = 0:Max_No_Guesses, limits = c(0,Max_No_Guesses)) + 
       scale_y_continuous(trans = "log2") +
       

@@ -1,6 +1,20 @@
 answers_list <- list(
+  "2026" = data.frame(Question = 1:7,
+                      Qcd = c("Antarctica", "ll(3)", "S(Senate)", "Axum Stele", "God in KJV", "Gilad Shalit", "Goal Diff"),
+                      Answer = c(
+                        #Jeg sværger, hvis nogen er gået ind på GIT
+                        #For at lure svarene, så kommer der til at ryge pikhoveder
+                        11,                           #1: Antarctic
+                        79/8,                         #2: 79/8=9.875 (l^3)
+                        4950,                         #3: Sum I, I = Senate
+                        68.06,                        #4: Axum Stele
+                        431 ,                         #5: "God" in KJV
+                        1027,                         #6: Gilad Shalit
+                        104                           #7: Goal diffs
+                      )
+  ), 
   "2025" = data.frame(Question = 1:7,
-                      Qcd = c("Rings of Saturn", "$TRUMP", "ll(n)", "Hitler,Margrethe..", "a^2-b^2", "Mink", "OL"),
+                      Qcd = c("Rings of Saturn", "$TRUMP", "ll(n)", "Hitler, Margrethe..", "a^2-b^2", "Mink", "OL"),
                       Answer = c(
                         #Jeg sværger, hvis nogen er gået ind på GIT
                         #For at lure svarene, så kommer der til at ryge pikhoveder
